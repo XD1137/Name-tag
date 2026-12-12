@@ -107,7 +107,7 @@ atomically moved into place where supported. Other player entries are preserved.
 
 ## Compatibility and scope
 
-- NekoGate Extension API **1.x**. The extension uses the stable data, command, permission, and display-name services.
+- NekoGate Extension API **1.6+**. Startup checks the host API version and refuses to enable against older or incompatible API versions.
 - Java 17+.
 - The core currently applies configured names to chat and the Tab list for Minecraft 26.3.
 - **Overhead entity nametag rewriting is not exposed by the current extension API.** It requires a core-side
