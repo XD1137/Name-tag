@@ -21,7 +21,7 @@ dependencies {
 
 // Use the JDK running Gradle instead of requiring a separately installed
 // Java 17 toolchain. Gradle 9 itself already requires Java 17 or newer.
-// --release keeps both the API stubs and extension bytecode Java 17-compatible.
+// --release keeps extension bytecode Java 17-compatible.
 tasks.test {
     useJUnitPlatform()
 }
@@ -34,7 +34,7 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     archiveBaseName = 'nekogate-nametag'
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    // Bundle Gson; never bundle the NekoGate API snapshot.
+    // Bundle Gson; never bundle the NekoGate API.
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
     }
