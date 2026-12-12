@@ -42,6 +42,7 @@ public final class NameTagExtension implements NekoGateExtension {
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
         if (api == null) throw new IllegalArgumentException("NekoGate API is required");
+        NekoGateApiCompatibility.verify();
         this.api = api;
         this.configFile = api.dataDirectory().resolve("name.josn5");
         api.displayNames().reload();
