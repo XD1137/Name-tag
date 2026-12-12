@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/** Protocol-independent text component. Colors use #RRGGBB. */
 public record Component(String text, String color, boolean bold, boolean italic, List<Component> children) {
     public Component {
         text = Objects.requireNonNullElse(text, "");
