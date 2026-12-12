@@ -11,6 +11,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: XD1137/Minecraft-Tunnel-Local
+          ref: main
+          path: Minecraft-Tunnel-Local
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,6 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - name: Publish NekoGate API
+        run: gradle -p Minecraft-Tunnel-Local/viaproxy-plugin publishToMavenLocal
       - run: gradle clean build
       - uses: actions/upload-artifact@v4
         with:
