@@ -2,6 +2,7 @@ package cn.mits.nekogate.api;
 
 import java.util.Objects;
 
+/** Immutable presentation override; it never changes authenticated identity. */
 public record DisplayName(Component prefix, Component name, Component suffix) {
     public DisplayName {
         prefix = Objects.requireNonNullElseGet(prefix, Component::empty);
