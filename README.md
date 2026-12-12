@@ -1,7 +1,7 @@
 # NekoGate NameTag
 
 A standalone Java extension for [NekoGate](https://github.com/MITS-CN/Minecraft-Tunnel-Local).
-It manages persistent player presentation names through the **NekoGate Extension API v1.4**.
+It manages persistent player presentation names through the **NekoGate Extension API v1.6+**.
 
 The extension changes presentation data only. It never changes authenticated player names,
 UUIDs, chat message bodies, or message signatures.
@@ -14,6 +14,20 @@ UUIDs, chat message bodies, or message signatures.
 - Atomic configuration writes and automatic API reload after edits.
 - Permission-protected `/nametag` command with client-side Brigadier completion for its literal subcommands.
 - Existing UUID-keyed entries are left intact for the core's legacy-configuration compatibility.
+
+## Build
+
+Publish the NekoGate API 1.6.0 artifact to Maven local from the current `Minecraft-Tunnel-Local` checkout:
+
+```sh
+gradle -p ../Minecraft-Tunnel-Local :viaproxy-plugin:publishToMavenLocal
+```
+
+Then build Name-tag:
+
+```sh
+gradle clean build
+```
 
 ## Install
 
@@ -31,8 +45,7 @@ UUIDs, chat message bodies, or message signatures.
 
 3. Start or restart ViaProxy with NekoGate installed. NekoGate loads extensions at startup using Java `ServiceLoader`.
 
-The JAR bundles Gson but does not bundle NekoGate API classes. The API stubs in `api-stubs/` are compile-time
-snapshots of the NekoGate Extension API and are excluded from the extension JAR.
+The JAR bundles Gson but does not bundle NekoGate API classes. It compiles against the published Maven artifact `cn.mits:nekogate-api:1.6.0`.
 
 ## Commands
 
