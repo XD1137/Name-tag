@@ -11,6 +11,9 @@ repositories {
 }
 
 dependencies {
+    testImplementation('org.junit.jupiter:junit-jupiter:5.11.4')
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher:1.11.4')
+    testRuntimeOnly('cn.mits:nekogate-api:1.6.0')
     // Published by the NekoGate core build; provided by the host at runtime.
     compileOnly('cn.mits:nekogate-api:1.6.0')
     implementation 'com.google.code.gson:gson:2.13.1'
@@ -19,6 +22,10 @@ dependencies {
 // Use the JDK running Gradle instead of requiring a separately installed
 // Java 17 toolchain. Gradle 9 itself already requires Java 17 or newer.
 // --release keeps both the API stubs and extension bytecode Java 17-compatible.
+tasks.test {
+    useJUnitPlatform()
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
