@@ -7,10 +7,10 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** Compile-time snapshot of the NekoGate Extension API v1.3. */
+/** Stable public API exposed to trusted NekoGate extensions. */
 public interface NekoGateAPI {
     int API_VERSION = 1;
-    int API_MINOR_VERSION = 4;
+    int API_MINOR_VERSION = 6;
 
     Path dataDirectory();
     EventBus events();
@@ -19,6 +19,7 @@ public interface NekoGateAPI {
     CommandRegistry commands();
     PermissionService permissions();
     DisplayNameService displayNames();
+    AuthenticationService authentication();
 
     interface EventBus {
         <T> Subscription subscribe(Class<T> eventType, Consumer<? super T> listener);
@@ -28,6 +29,9 @@ public interface NekoGateAPI {
         List<Player> onlinePlayers();
         Optional<Player> find(String nameOrUuid);
         boolean sendMessage(String playerName, String message);
+        /** Sends a title and subtitle to a connected player. Durations are in ticks. */
+        default boolean sendTitle(String playerName, String title, String subtitle,
+                                 int fadeIn, int stay, int fadeOut) { return false; }
         boolean kick(String playerName, String reason);
     }
     record Player(UUID uuid, String name) { }
@@ -35,8 +39,12 @@ public interface NekoGateAPI {
     interface CommandRegistry {
         Subscription register(String name, String permission, String description, CommandExecutor executor);
 
+        /**
+         * Registers a command and its literal child suggestions for the client command tree.
+         * The original overload remains available for existing extensions.
+         */
         default Subscription register(String name, String permission, String description,
-                                       List<String> subcommands, CommandExecutor executor) {
+                                      List<String> subcommands, CommandExecutor executor) {
             return register(name, permission, description, executor);
         }
     }
@@ -48,4 +56,8 @@ public interface NekoGateAPI {
         void reply(String message);
     }
     interface PermissionService { boolean has(Player player, String permission); }
+    interface AuthenticationService {
+        /** True when this player's NekoGate account has an active proxy session. */
+        boolean isAuthenticated(Player player);
+    }
 }
