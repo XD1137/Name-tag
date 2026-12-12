@@ -42,6 +42,7 @@ public final class NameTagExtension implements NekoGateExtension {
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
         if (api == null) throw new IllegalArgumentException("NekoGate API is required");
+        verifyApiVersion();
         this.api = api;
         this.configFile = api.dataDirectory().resolve("name.josn5");
         api.displayNames().reload();
@@ -52,6 +53,15 @@ public final class NameTagExtension implements NekoGateExtension {
         this.enabled.set(true);
         System.out.println("[NameTag] Enabled (API " + NekoGateAPI.API_VERSION + "."
                 + NekoGateAPI.API_MINOR_VERSION + "), config: " + this.configFile.toAbsolutePath());
+    }
+
+    private static void verifyApiVersion() throws ReflectiveOperationException {
+        int major = NekoGateAPI.class.getField("API_VERSION").getInt(null);
+        int minor = NekoGateAPI.class.getField("API_MINOR_VERSION").getInt(null);
+        if (major != 1 || minor < 6) {
+            throw new IllegalStateException("NekoGate Extension API 1.6 or newer is required; found "
+                    + major + "." + minor);
+        }
     }
 
     @Override
