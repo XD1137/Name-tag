@@ -38,6 +38,7 @@ public final class NameTagExtension implements NekoGateExtension {
     private NekoGateAPI api;
     private Path configFile;
     private NekoGateAPI.Subscription commandSubscription;
+    private NekoGateAPI.Subscription consoleCommandSubscription;
 
     @Override
     public void onEnable(NekoGateAPI api) throws Exception {
@@ -50,6 +51,8 @@ public final class NameTagExtension implements NekoGateExtension {
                 "nametag", PERMISSION, "Manage player display names",
                 java.util.List.of("set", "prefix", "suffix", "color", "gradient", "clear", "reload", "help"),
                 this::execute);
+        this.consoleCommandSubscription = api.consoleCommands().register(
+                "nametag", "Manage player display names from the proxy console", this::executeConsole);
         this.enabled.set(true);
         System.out.println("[NameTag] Enabled (API " + NekoGateAPI.API_VERSION + "."
                 + NekoGateAPI.API_MINOR_VERSION + "), config: " + this.configFile.toAbsolutePath());
@@ -61,8 +64,30 @@ public final class NameTagExtension implements NekoGateExtension {
         NekoGateAPI.Subscription subscription = this.commandSubscription;
         this.commandSubscription = null;
         if (subscription != null) subscription.close();
+        NekoGateAPI.Subscription consoleSubscription = this.consoleCommandSubscription;
+        this.consoleCommandSubscription = null;
+        if (consoleSubscription != null) consoleSubscription.close();
         this.api = null;
         this.configFile = null;
+    }
+
+    private void executeConsole(NekoGateAPI.ConsoleCommandContext context) throws Exception {
+        if (!this.enabled.get()) return;
+        var args = context.arguments();
+        if (args.isEmpty() || args.get(0).equalsIgnoreCase("help")) {
+            context.reply("NameTag console: nametag status | reload");
+            return;
+        }
+        switch (args.get(0).toLowerCase(Locale.ROOT)) {
+            case "status" -> context.reply("[NameTag] enabled; config="
+                    + (Files.isRegularFile(this.configFile) ? "present" : "not-created")
+                    + "; path=" + this.configFile.toAbsolutePath());
+            case "reload" -> {
+                this.api.displayNames().reload();
+                context.reply("[NameTag] Configuration reloaded.");
+            }
+            default -> context.reply("Usage: nametag status | reload");
+        }
     }
 
     private void execute(NekoGateAPI.CommandContext context) throws Exception {
